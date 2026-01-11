@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MonAppFinance</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+body{background:#0b1220;color:white;overflow-x:hidden;}
+
+/* Canvas fond animé */
+canvas{position:fixed;inset:0;z-index:-1;}
+
+/* Utils */
+.hidden{display:none;}
+.center{display:flex;justify-content:center;align-items:center;flex-direction:column;min-height:100vh;}
+
+/* LOGIN */
+.login-box{
+  width:90%; max-width:380px; background:rgba(20,30,55,0.9);
+  padding:32px;border-radius:22px;text-align:center;
+}
+.login-box h1{font-size:2rem;margin-bottom:10px;}
+.login-box p{font-size:0.95rem;color:#cbd5e1;margin-bottom:20px;}
+.login-box input{
+  width:100%;padding:12px;margin-bottom:12px;border:none;border-radius:10px;font-size:1rem;
+}
+.login-box button{
+  width:100%;padding:12px;border:none;border-radius:20px;background:#38bdf8;color:#020617;font-size:1rem;cursor:pointer;
+}
+
+/* DASHBOARD */
+#dashboard{padding:60px 20px;text-align:center;}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:25px;margin-top:40px;width:90%;max-width:900px;
+}
+.card{
+  background:#1e293b;padding:30px;border-radius:20px;cursor:pointer;transition:0.3s;text-align:center;
+}
+.card:hover{transform:translateY(-6px);background:#38bdf8;color:#020617;}
+
+/* MODULES */
+.module{padding:60px 20px;min-height:100vh;}
+.module button{margin-bottom:20px;background:none;color:#38bdf8;border:none;font-size:1rem;cursor:pointer;}
+
+/* ABOUT */
+.about{max-width:800px;margin:80px auto 0;text-align:left;color:#cbd5e1;}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- LOGIN -->
+<div id="login" class="center">
+  <div class="login-box">
+    <h1>MonAppFinance</h1>
+    <p>Assistant intelligent d’investissement</p>
+    <input id="email" type="email" placeholder="Adresse email" required>
+    <button id="loginBtn">Continuer</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden center" style="flex-direction:column;">
+  <h1>Tableau de bord</h1>
+  <div class="cards">
+    <div class="card" onclick="openModule('buy')">Acheter des actions</div>
+    <div class="card" onclick="openModule('search')">Chercher une action</div>
+    <div class="card" onclick="openModule('portfolio')">Mes actions</div>
+  </div>
+
+  <div class="about">
+    <h3>À propos de MonAppFinance</h3>
+    <p>
+      MonAppFinance accompagne les investisseurs dans leurs décisions financières grâce à des analyses claires,
+      des recommandations adaptées aux stratégies à court et long terme, et une interface simple pour suivre et gérer son portefeuille.
+    </p>
+  </div>
+</div>
+
+<!-- MODULE ACHAT -->
+<div id="buy" class="module hidden">
+  <button onclick="back()">← Retour</button>
+  <h2>Acheter des actions</h2>
+  <p>Ici tu pourras choisir des actions court ou long terme et voir 10 recommandations avec graphiques (données à venir)</p>
+</div>
+
+<!-- MODULE SEARCH -->
+<div id="search" class="module hidden">
+  <button onclick="back()">← Retour</button>
+  <h2>Chercher une action</h2>
+  <p>Tu pourras chercher une action et voir des infos détaillées + graphique évolutif + résumé entreprise (données à venir)</p>
+</div>
+
+<!-- MODULE PORTFOLIO -->
+<div id="portfolio" class="module hidden">
+  <button onclick="back()">← Retour</button>
+  <h2>Mes actions</h2>
+  <p>Suivi de tes actions, achat, recommandations de vente ou attente (données à venir)</p>
+</div>
+
+<script>
+// LOGIN
+document.getElementById("loginBtn").addEventListener("click", ()=>{
+  const email = document.getElementById("email").value;
+  if(email.includes("@")){
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "flex";
+  } else {
+    alert("Adresse email invalide");
+  }
+});
+
+// NAVIGATION MODULES
+function openModule(id){
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById(id).style.display = "block";
+}
+function back(){
+  document.querySelectorAll(".module").forEach(m => m.style.display="none");
+  document.getElementById("dashboard").style.display = "flex";
+}
+
+// FOND ANIMÉ (carrés)
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resize(); window.addEventListener("resize",resize);
+
+const squares=[...Array(80)].map(()=>({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  s:Math.random()*12+6,
+  v:Math.random()*0.6+0.3
+}));
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  squares.forEach(o=>{
+    ctx.fillStyle="rgba(56,189,248,0.25)";
+    ctx.fillRect(o.x,o.y,o.s,o.s);
+    o.y+=o.v;
+    if(o.y>canvas.height) o.y=-o.s;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
